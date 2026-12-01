@@ -23,6 +23,7 @@ class Agent < ApplicationRecord
   has_many :file_configurations, foreign_key: :created_by_agent_id, inverse_of: :created_by_agent,
                                  dependent: :nullify
   has_many :api_calls, dependent: :nullify
+  has_many :api_keys, dependent: :destroy
   has_many :creneau_opening_requests, foreign_key: :recipient_agent_id, inverse_of: :recipient_agent,
                                       dependent: :destroy
   has_many :user_list_uploads, dependent: :destroy

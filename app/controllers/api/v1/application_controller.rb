@@ -7,8 +7,10 @@ module Api
       include RateLimitingConcern
       include MaliciousAgentBlockingConcern
 
-      before_action :validate_api_credentials!, :retrieve_agent!, :require_rdv_solidarites_oauth_token!,
-                    :mark_agent_as_logged_in!, :set_current_agent
+      before_action :authenticate_with_api_key!, if: :api_key_authentication?
+      # Deprecated authentication through a rdv-solidarités session, to remove once no api call relies on it
+      before_action :validate_api_credentials!, :retrieve_agent!, unless: :api_key_authentication?
+      before_action :require_rdv_solidarites_oauth_token!, :mark_agent_as_logged_in!, :set_current_agent
       after_action :log_api_call
 
       include AuthorizationConcern
@@ -19,6 +21,25 @@ module Api
 
       rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
       rescue_from ActiveRecord::RecordInvalid, with: :record_invalid
+
+      def api_key_authentication?
+        request.authorization.present?
+      end
+
+      def authenticate_with_api_key!
+        return if api_key
+
+        render(
+          json: { success: false,
+                  errors: ["Clé d'API invalide, révoquée ou expirée. La création d'une clé est décrite dans " \
+                           "la documentation : #{request.base_url}/api-docs"] },
+          status: :unauthorized
+        )
+      end
+
+      def api_key
+        @api_key ||= authenticate_with_http_token { |raw_token| ApiKey.authenticate(raw_token) }
+      end
 
       def validate_api_credentials!
         return if api_credentials.valid?
@@ -63,7 +84,7 @@ module Api
       end
 
       def authenticated_agent
-        @authenticated_agent ||= Agent.find_by(email: api_credentials.email)
+        @authenticated_agent ||= api_key&.agent || Agent.find_by(email: api_credentials.email)
       end
 
       def record_invalid(exception)
@@ -94,7 +115,8 @@ module Api
           host: request.host,
           controller_name: controller_name,
           action_name: action_name,
-          agent_id: current_agent&.id
+          agent_id: current_agent&.id,
+          api_key: api_key
         )
       rescue StandardError => e
         Sentry.capture_exception(
