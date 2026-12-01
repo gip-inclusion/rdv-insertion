@@ -22,6 +22,14 @@ class ApiKey < ApplicationRecord
     Digest::SHA256.hexdigest(raw_token)
   end
 
+  def revoke!
+    update!(revoked_at: Time.current)
+  end
+
+  def last_used_at
+    api_calls.maximum(:created_at)
+  end
+
   private
 
   def generate_token
