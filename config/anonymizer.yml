@@ -629,6 +629,7 @@ tables:
       - controller_name
       - action_name
       - agent_id
+      - api_key_id
       - created_at
       - updated_at
   - table_name: post_rdv_orientations
@@ -645,6 +646,16 @@ tables:
       - created_at
       - updated_at
       - number_of_creneaux_available
+  - table_name: api_keys
+    anonymized_column_names:
+      - name
+      - token_digest
+    non_anonymized_column_names:
+      - agent_id
+      - expires_at
+      - revoked_at
+      - created_at
+      - updated_at
   - table_name: rdv_solidarites_oauth_tokens
     anonymized_column_names:
       - api_token

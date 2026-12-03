@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "api_key_form", partial: "api_keys/form" %>
+<%= turbo_stream.update "created_api_key", partial: "api_keys/created_api_key", locals: { api_key: @api_key } %>
+<%= turbo_stream.prepend "api_keys", partial: "api_keys/api_key", locals: { api_key: @api_key } %>
