@@ -45,6 +45,7 @@ module RdvInsertion
     config.active_record.encryption.key_derivation_salt = ENV["ACTIVE_RECORD_KEY_DERIVATION_SALT"]
     config.active_record.encryption.extend_queries = true
 
-    config.active_storage.variant_processor = :image_processing
+    # The app generates no variant: disabled so that Rails doesn't expect an image processing gem
+    config.active_storage.variant_processor = :disabled
   end
 end
