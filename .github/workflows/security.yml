@@ -137,12 +137,12 @@ jobs:
           yarn audit --level high --groups dependencies --json > yarn-audit.json || true
 
           # Filter out allowlisted advisories
-          UNALLOWED=$(jq -r --arg allowlist "$ALLOWLIST" '
+          jq -c --arg allowlist "$ALLOWLIST" '
             select(.type == "auditAdvisory")
-            | .data.advisory.id
-            | tostring
-            | select(. as $id | ($allowlist | split(" ") | index($id) | not))
-          ' yarn-audit.json | wc -l)
+            | select(.data.advisory.id | tostring | . as $id | ($allowlist | split(" ") | index($id) | not))
+          ' yarn-audit.json > yarn-audit-unallowed.json
+
+          UNALLOWED=$(wc -l < yarn-audit-unallowed.json)
 
           echo "unallowed=$UNALLOWED" >> $GITHUB_OUTPUT
 
@@ -154,12 +154,21 @@ jobs:
           FAILED=false
 
           if [ "${{ steps.bundler-audit.outputs.high_crit }}" -gt 0 ]; then
-            echo "::error::High/critical Ruby vulnerabilities found"
+            jq -r '
+              .results[]
+              | select(.advisory.criticality == "high" or .advisory.criticality == "critical")
+              | "::error title=\(.gem.name) \(.gem.version) (\(.advisory.criticality))::"
+                + "\(.advisory.title) | fixed in \(.advisory.patched_versions | join(" or ")) | \(.advisory.url)"
+            ' bundler-audit.json
             FAILED=true
           fi
 
           if [ "${{ steps.yarn-audit.outputs.unallowed }}" -gt 0 ]; then
-            echo "::error::High severity JS vulnerabilities found"
+            jq -rs '
+              unique_by(.data.advisory.id)[].data.advisory
+              | "::error title=\(.module_name) \(.findings[0].version) (\(.severity))::"
+                + "\(.title) | fixed in \(.patched_versions) | \(.url)"
+            ' yarn-audit-unallowed.json
             FAILED=true
           fi
 
