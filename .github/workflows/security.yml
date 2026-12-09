@@ -117,7 +117,10 @@ jobs:
           bundle audit update
           bundle audit check --format json > bundler-audit.json || true
 
-          HIGH_CRIT=$(jq '[.results[].advisory.criticality | select(. == "high" or . == "critical")] | length' bundler-audit.json)
+          jq -c '.results[] | select(.advisory.criticality == "high" or .advisory.criticality == "critical")' \
+            bundler-audit.json > bundler-audit-blocking.json
+
+          HIGH_CRIT=$(wc -l < bundler-audit-blocking.json)
           TOTAL=$(jq '.results | length' bundler-audit.json)
 
           echo "high_crit=$HIGH_CRIT" >> $GITHUB_OUTPUT
@@ -137,12 +140,12 @@ jobs:
           yarn audit --level high --groups dependencies --json > yarn-audit.json || true
 
           # Filter out allowlisted advisories
-          UNALLOWED=$(jq -r --arg allowlist "$ALLOWLIST" '
+          jq -c --arg allowlist "$ALLOWLIST" '
             select(.type == "auditAdvisory")
-            | .data.advisory.id
-            | tostring
-            | select(. as $id | ($allowlist | split(" ") | index($id) | not))
-          ' yarn-audit.json | wc -l)
+            | select(.data.advisory.id | tostring | . as $id | ($allowlist | split(" ") | index($id) | not))
+          ' yarn-audit.json > yarn-audit-blocking.json
+
+          UNALLOWED=$(wc -l < yarn-audit-blocking.json)
 
           echo "unallowed=$UNALLOWED" >> $GITHUB_OUTPUT
 
@@ -154,12 +157,20 @@ jobs:
           FAILED=false
 
           if [ "${{ steps.bundler-audit.outputs.high_crit }}" -gt 0 ]; then
-            echo "::error::High/critical Ruby vulnerabilities found"
+            jq -r '
+              "::error::Ruby gem \(.gem.name) \(.gem.version) (\(.advisory.criticality)): \(.advisory.title)"
+              + " | fixed in \(.advisory.patched_versions | join(" or ") | if . == "" then "no version yet" else . end)"
+              + " | \(.advisory.url)"
+            ' bundler-audit-blocking.json
             FAILED=true
           fi
 
           if [ "${{ steps.yarn-audit.outputs.unallowed }}" -gt 0 ]; then
-            echo "::error::High severity JS vulnerabilities found"
+            jq -rs '
+              unique_by(.data.advisory.id)[].data.advisory
+              | "::error::JS package \(.module_name) \([.findings[].version] | join(", ")) (\(.severity)): \(.title)"
+                + " | fixed in \(.patched_versions) | \(.url)"
+            ' yarn-audit-blocking.json
             FAILED=true
           fi
 
