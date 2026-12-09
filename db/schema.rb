@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_11_170650) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_124229) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -102,6 +102,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_170650) do
   create_table "api_calls", force: :cascade do |t|
     t.string "action_name", null: false
     t.bigint "agent_id"
+    t.bigint "api_key_id"
     t.string "controller_name", null: false
     t.datetime "created_at", null: false
     t.string "host"
@@ -109,7 +110,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_170650) do
     t.string "path", null: false
     t.datetime "updated_at", null: false
     t.index ["agent_id"], name: "index_api_calls_on_agent_id"
+    t.index ["api_key_id"], name: "index_api_calls_on_api_key_id"
     t.index ["created_at"], name: "index_api_calls_on_created_at"
+  end
+
+  create_table "api_keys", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "expires_at", null: false
+    t.string "name", null: false
+    t.datetime "revoked_at"
+    t.string "token_digest", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id"], name: "index_api_keys_on_agent_id"
+    t.index ["token_digest"], name: "index_api_keys_on_token_digest", unique: true
   end
 
   create_table "archives", force: :cascade do |t|
@@ -775,6 +789,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_11_170650) do
   add_foreign_key "agent_roles", "agents"
   add_foreign_key "agent_roles", "organisations"
   add_foreign_key "api_calls", "agents"
+  add_foreign_key "api_calls", "api_keys"
+  add_foreign_key "api_keys", "agents"
   add_foreign_key "archives", "organisations"
   add_foreign_key "archives", "users"
   add_foreign_key "blocked_invitations_counters", "organisations"

@@ -1,0 +1,8 @@
+<div class="alert alert-success mt-4 mb-0">
+  <label for="created_api_key_raw_token" class="form-label fw-bold">Votre nouvelle clé d'API</label>
+  <input type="text" id="created_api_key_raw_token" class="form-control" value="<%= api_key.raw_token %>" readonly>
+  <p class="mt-2 mb-0">
+    Copiez-la maintenant : elle ne sera plus jamais affichée. Elle s'envoie dans le header
+    <code>Authorization: Bearer &lt;clé&gt;</code> de chaque appel à l'API, comme décrit dans <%= link_to "la documentation de l'API", "/api-docs", target: "_blank", rel: "noopener" %>.
+  </p>
+</div>

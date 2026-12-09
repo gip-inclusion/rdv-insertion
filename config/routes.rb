@@ -59,6 +59,9 @@ Rails.application.routes.draw do
 
   resources :notification_center, only: [:index]
   resource :cookies_consent, only: [:new, :create, :update, :edit]
+  resources :api_keys, only: [:index, :create] do
+    resource :revocation, only: [:create], module: :api_keys
+  end
 
   resources :organisations, only: [:index] do
     get :geolocated, on: :collection
