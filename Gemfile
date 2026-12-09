@@ -108,9 +108,6 @@ gem "administrate", "~> 1.0"
 # manage attachments from administrate dashboards
 gem "administrate-field-active_storage"
 
-# Use Active Storage variant
-gem "image_processing"
-
 # Required for ActiveStorage for S3 compatible storage
 gem "aws-sdk-s3", require: false
 
