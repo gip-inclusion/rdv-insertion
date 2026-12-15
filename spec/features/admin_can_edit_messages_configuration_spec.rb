@@ -32,11 +32,11 @@ describe "Admin can edit messages configuration", :js do
         "messages_configuration_letter_sender_name",
         placeholder: "le Conseil départemental (par défaut)"
       )
+      expect(page).to have_field("messages_configuration_sms_sender_name", with: "Dept26", disabled: true)
 
       fill_in "messages_configuration_sender_city", with: "Lyon"
       fill_in "messages_configuration_letter_sender_name", with: "le Président"
       fill_in "messages_configuration_help_address", with: "12 rue de la Mairie, 26000 Valence"
-      fill_in "messages_configuration_sms_sender_name", with: "myOrg"
 
       check "Département"
       check "Européen"
@@ -46,14 +46,12 @@ describe "Admin can edit messages configuration", :js do
       expect(page).to have_content("Lyon")
       expect(page).to have_content("le Président")
       expect(page).to have_content("12 rue de la Mairie, 26000 Valence")
-      expect(page).to have_content("myOrg")
       expect(page).to have_content("Département")
       expect(page).to have_content("Européen")
 
       expect(messages_configuration.reload.sender_city).to eq("Lyon")
       expect(messages_configuration.letter_sender_name).to eq("le Président")
       expect(messages_configuration.logos_to_display).to include("department", "europe")
-      expect(messages_configuration.sms_sender_name).to eq("myOrg")
     end
 
     it "allows to add and edit signature lines" do

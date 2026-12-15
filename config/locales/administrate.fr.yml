@@ -5,6 +5,8 @@ fr:
     field_hints:
       motif_category:
         short_name: "en minuscule, sans accents, sans espace. Par exemple, \"RDV Orientation\" devient \"rdv_orientation\""
+      messages_configuration:
+        sms_sender_name: "Laisser vide pour utiliser le nom par défaut : « Dept » suivi du numéro du département (ex. Dept26). En cas de changement de l'émetteur SMS, il faut également le modifier dans Brevo dans la liste des expéditeurs approuvés ici : https://app.brevo.com/sms-compliance/listing"
       department:
         pronoun: "en minuscule - par exemple, \"la\" pour \"la Drôme\""
     fields:

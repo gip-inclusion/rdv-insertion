@@ -21,6 +21,7 @@
 
   <div>
     <%= link_to 'Voir sur le Super admin rdv-sp', "#{ENV["RDV_SOLIDARITES_URL"]}/super_admins/organisations/#{page.resource.rdv_solidarites_organisation_id}", class: "button button--alt", target: "_blank" %>
+    <%= link_to "Modifier l'émetteur SMS", [:edit, namespace, page.resource.messages_configuration], class: "button button--alt" %>
     <%= link_to(
       t("administrate.actions.edit_resource", name: page.page_title),
       [:edit, namespace, page.resource],

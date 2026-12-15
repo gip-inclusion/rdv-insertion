@@ -2,8 +2,7 @@ module Organisations
   class MessagesConfigurationsController < ApplicationController
     PERMITTED_PARAMS = [
       { direction_names: [] }, :sender_city, :letter_sender_name, { signature_lines: [] },
-      { logos_to_display: [] }, :help_address, :sms_sender_name, :signature_image,
-      :remove_signature_image
+      { logos_to_display: [] }, :help_address, :signature_image, :remove_signature_image
     ].freeze
 
     before_action :set_organisation, :set_messages_configuration
