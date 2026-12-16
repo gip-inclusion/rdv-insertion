@@ -1,5 +1,6 @@
 class ApiCall < ApplicationRecord
   belongs_to :agent, optional: true
+  belongs_to :api_key, optional: true
 
   # Theses methods are used in console only
 

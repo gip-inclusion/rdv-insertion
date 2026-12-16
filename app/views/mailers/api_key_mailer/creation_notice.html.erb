@@ -1,0 +1,10 @@
+<h1>Bonjour</h1>
+<p>
+  La clé d'API « <%= @api_key.name %> » vient d'être créée sur votre compte rdv-insertion.
+  Elle est valable jusqu'au <%= @api_key.expires_at.strftime("%d/%m/%Y") %>.
+</p>
+<p>
+  Si vous n'êtes pas à l'origine de cette création, révoquez cette clé depuis
+  <%= link_to "la page de gestion de vos clés d'API", api_keys_url %> et contactez-nous.
+</p>
+<p>L'équipe rdv-insertion</p>
