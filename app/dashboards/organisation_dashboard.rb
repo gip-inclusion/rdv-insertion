@@ -78,6 +78,7 @@ class OrganisationDashboard < Administrate::BaseDashboard
     updated_at
     last_webhook_update_received_at
     logo
+    messages_configuration
   ].freeze
 
   # FORM_ATTRIBUTES

@@ -164,6 +164,10 @@ fr:
     reset: Réinitialiser
     search: Rechercher
     show: Afficher
+    label:
+      messages_configuration:
+        sms_sender_name: Nom de l'expéditeur SMS
+        default_sms_sender_name: Nom de l'expéditeur SMS par défaut
     select:
       prompt: Veuillez sélectionner
     submit:
