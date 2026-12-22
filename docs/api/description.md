@@ -33,13 +33,42 @@ Pour la version démo, les requêtes doivent être adressées à **https://demo.
 
 Les endpoints sont réservés aux agents authentifiés, dans la limite de leur rôle au sein de l'application.
 
-Comme sur l'interface web, l'authentification se fait via les identifiants rdv-solidarités. **Il est donc nécessaire pour l'authentification d'appeler un endpoint sur rdv-solidarités et non pas sur rdv-insertion**. Les modalités de cet endpoint sont décrits ci-dessous.
+L'authentification se fait avec une **clé d'API** propre à l'agent, transmise dans le header `Authorization` de chaque requête :
 
-## Prérequis : connexion préalable à l'interface web
+```http
+Authorization: Bearer rdvi_VOTRE_CLE_D_API
+```
 
-**Avant de pouvoir utiliser l'API, l'agent doit s'être connecté au moins une fois à l'interface web de rdv-insertion avec son compte rdv-solidarités, et avoir autorisé rdv-insertion à accéder à son compte rdv-solidarités lors de cette connexion.** Cette connexion doit être faite sur l'environnement que l'on souhaite utiliser (production ou démo).
+Par exemple (avec HTTPie) :
 
-Sans cette autorisation, toutes les requêtes à l'API renverront une erreur `401` :
+```httpie
+http GET 'https://www.rdv-insertion.fr/api/v1/departments/26' \
+  Authorization:'Bearer rdvi_VOTRE_CLE_D_API'
+```
+
+Chaque action faite via l'API est attribuée à l'agent propriétaire de la clé.
+
+## Créer une clé d'API
+
+La clé se crée depuis l'interface web de rdv-insertion, une fois connecté avec son compte agent, sur l'environnement que l'on souhaite utiliser :
+
+- en production : **https://www.rdv-insertion.fr/api_keys**
+- en démo : **https://demo.rdv-insertion.fr/api_keys**
+
+À savoir :
+
+- La création d'une clé est réservée aux agents **administrateurs d'au moins une organisation**.
+- La clé n'est affichée **qu'une seule fois**, à sa création : elle doit être copiée et conservée dans un endroit sûr. En cas de perte, il faut en créer une nouvelle.
+- Une clé est **valable un an**. Son propriétaire est prévenu par email 30 jours puis 7 jours avant son expiration ; il suffit alors de créer une nouvelle clé et de remplacer l'ancienne.
+- Une clé peut être **révoquée** à tout moment depuis la même page, par exemple si elle a été divulguée.
+
+Une requête faite avec une clé invalide, révoquée ou expirée renvoie une erreur `401`.
+
+## Prérequis : autorisation sur rdv-solidarités
+
+L'API agit sur rdv-solidarités au nom de l'agent. Celui-ci doit donc s'être connecté à l'interface web de rdv-insertion avec son compte rdv-solidarités et avoir autorisé rdv-insertion à accéder à ce compte, ce qui est le cas de tout agent ayant créé une clé.
+
+Si cette autorisation n'est plus valide, les requêtes à l'API renvoient une erreur `401` et l'agent doit se reconnecter à l'interface web :
 
 ```json
 {
@@ -50,80 +79,9 @@ Sans cette autorisation, toutes les requêtes à l'API renverront une erreur `40
 }
 ```
 
-## Headers d'authentification
+## Ancienne authentification (dépréciée)
 
-Tous les agents peuvent utiliser l'API. Les requêtes faites sur l'API sont authentifiées grace à des tokens d'accès associés à chaque agent. Chaque action faite via l'API est donc attribuable à un agent.
-
-Pour récupérer le token d'accès d'un agent il faut faire une première requête `POST` à l'url `https://www.rdv-solidarites.fr/api/v1/auth/sign_in` en passant en paramètres JSON l'email et le mot de passe de l'agent. Par exemple (avec HTTPie) :
-
-```httpie
-http --json POST 'https://www.rdv-solidarites.fr/api/v1/auth/sign_in' \
-  email='amine.dhobb@beta.gouv.fr' password='SOME_FAKE_PASSWORD_123456'
-```
-
-En cas de succès d'authentification, la réponse à cette requête contiendra dans le corps le détail de l'agent, et dans les headers les token d'accès à l'API. Par exemple :
-
-```http
-HTTP/1.1 200 OK
-X-Frame-Options: SAMEORIGIN
-X-XSS-Protection: 1; mode=block
-X-Content-Type-Options: nosniff
-X-Download-Options: noopen
-X-Permitted-Cross-Domain-Policies: none
-Referrer-Policy: strict-origin-when-cross-origin
-Content-Type: application/json; charset=utf-8
-access-token: SOME_FAKE_ACCESS_TOKEN_12345 token-type: Bearer
-client: SOME_FAKE_CLIENT_12345 expiry: 1605600758
-uid: amine.dhobb@beta.gouv.fr
-ETag: W/"0fe52663d6745c922160384e13afe1e1"
-Cache-Control: max-age=0, private, must-revalidate
-X-Meta-Request-Version: 0.7.2
-X-Request-Id: 291fab6a-043b-4b9c-b4b9-3c7fc9c9453a
-X-Runtime: 0.194743< Transfer-Encoding: chunked
-* Connection #0 to host rdv-solidarites.fr left intact
-{
-  "data": {
-    "email": "amine.dhobb@beta.gouv.fr",
-    "first_name": "Amine",
-    "last_name": "DHOBB",
-    "provider": "email",
-    "uid": "amine.dhobb@beta.gouv.fr",
-    "id": 7,
-    "deleted_at": null,
-    "service_id": 4,
-    "email_original": null,
-    "allow_password_change": false,
-    "rdv_notifications_level": "soon",
-    "unknown_past_rdv_count": 171,
-    "display_saturdays": false,
-    "display_cancelled_rdv": true,
-    "plage_ouverture_notification_level": "all",
-    "absence_notification_level": "all",
-    "external_id": null,
-    "calendar_uid": null,
-    "microsoft_graph_token": null,
-    "refresh_microsoft_graph_token": null,
-    "cnfs_secondary_email": null,
-    "outlook_disconnect_in_progress": false,
-    "account_deletion_warning_sent_at": null
-  }
-}
-* Closing connection 0
-```
-
-Les 3 headers essentiels pour l'authentification sont les suivants :
-
-```http
-access-token: SOME_FAKE_ACCESS_TOKEN_12345
-client: SOME_FAKE_ACCESS_CLIENT_12345
-uid: amine.dhobb@beta.gouv.fr
-```
-
-- `access-token` : c'est le jeton d'accès qui vous a été attribué. Il a une durée de vie de 24h, après ça il vous faudra reproduire cette procédure pour en récupérer un nouveau.
-- `client` : un identifiant unique associé à l'appareil depuis lequel vous avez effectué la requête
-- `uid` : l'identifiant de l'agent dans l'API, égal à l'email de l'agent.
-
-**Ces 3 headers doivent être transmis avec chacune de vos requêtes successives à l'API**, peu importe la méthode HTTP.
+L'authentification par les trois headers `access-token`, `client` et `uid`, obtenus en appelant l'endpoint `https://www.rdv-solidarites.fr/api/v1/auth/sign_in` de rdv-solidarités, reste acceptée pour le moment mais **est dépréciée et sera supprimée**. Les intégrations existantes doivent passer à l'authentification par clé d'API.
 
 ## Permissions
 

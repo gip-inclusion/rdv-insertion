@@ -27,39 +27,13 @@ module ApiSpecHelper
   end
 
   def with_authentication
-    security [{ access_token: [], uid: [], client: [] }]
+    security [{ api_key: [] }]
 
-    let!(:auth_headers) do
-      {
-        "client" => "someclient", "uid" => agent.email, "access-token" => "sometoken"
-      }
-    end
+    let!(:api_key) { create(:api_key, agent: agent) }
+    let!(:auth_headers) { { "Authorization" => "Bearer #{api_key.raw_token}" } }
+    let!(:Authorization) { auth_headers["Authorization"] }
 
-    let!(:"access-token") { auth_headers["access-token"] }
-    let!(:uid) { auth_headers["uid"] }
-    let!(:client) { auth_headers["client"] }
-
-    parameter(
-      name: "access-token", in: :header, type: :string,
-      description: "Token d'accès (authentification)", example: "SFYBngO55ImjD1HOcv-ivQ"
-    )
-    parameter(
-      name: "client", in: :header, type: :string,
-      description: "Clé client d'accès (authentification)", example: "Z6EihQAY9NWsZByfZ47i_Q"
-    )
-    parameter(
-      name: "uid", in: :header, type: :string,
-      description: "Identifiant d'accès (authentification)", example: "amine.dhobb@beta.gouv.fr"
-    )
-
-    let(:api_credentials) { instance_double(ApiCredentials) }
-
-    before do
-      create(:rdv_solidarites_oauth_token, agent: agent)
-      stub_request(:get, "#{ENV['RDV_SOLIDARITES_URL']}/api/v1/auth/validate_token")
-        .with(headers: auth_headers.merge({ "Content-Type" => "application/json" }))
-        .to_return(body: { "data" => { "uid" => agent.email } }.to_json)
-    end
+    before { create(:rdv_solidarites_oauth_token, agent: agent) }
   end
   # rubocop:enable Metrics/AbcSize
 end
