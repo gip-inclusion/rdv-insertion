@@ -1,0 +1,17 @@
+<tr id="<%= dom_id(api_key) %>">
+  <td><%= api_key.name %></td>
+  <td><%= format_date(api_key.created_at) %></td>
+  <td><%= format_date(api_key.expires_at) %></td>
+  <td><%= format_date(api_key.last_used_at) || "Jamais" %></td>
+  <td class="text-end">
+    <%= link_to api_key_revocation_path(api_key),
+                data: { controller: "confirmation-modal", turbo_method: :post },
+                class: "btn btn-red-out" do %>
+      <span data-action="click->confirmation-modal#show">Révoquer</span>
+      <%= render "common/confirmation_modal",
+                 title: "Révoquer la clé d'API",
+                 text_content: "Les appels à l'API utilisant la clé « #{api_key.name} » seront refusés dès maintenant. Cette action est définitive.",
+                 action_text: "Révoquer la clé" %>
+    <% end %>
+  </td>
+</tr>
