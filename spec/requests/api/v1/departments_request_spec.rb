@@ -49,8 +49,9 @@ describe "Departement API", swagger_doc: "v1/api.json" do
 
       it_behaves_like "an endpoint that returns 401 - unauthorized"
 
-      it_behaves_like "an endpoint that returns 404 - not found", "le rdv n'existe pas" do
-        let!(:department) { create(:department, number: "9999999") }
+      it_behaves_like "an endpoint that returns 404 - not found", "le département n'existe pas" do
+        # the department factory numbers its records from 1, so no department can match
+        let!(:number) { "0" }
       end
     end
   end
