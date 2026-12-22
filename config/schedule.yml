@@ -20,6 +20,9 @@ send_invitation_reminders_job:
 send_convocation_reminders_job:
   cron: "0 10 * * *" # we send reminders once a day, at 10:00
   class: "SendConvocationRemindersJob"
+send_api_key_expiration_reminders_job:
+  cron: "0 9 * * *" # we remind agents of their expiring api keys once a day, at 09:00
+  class: "SendApiKeyExpirationRemindersJob"
 <% end %>
 
 # We compute global stats once a week, the saturday at 22:00
