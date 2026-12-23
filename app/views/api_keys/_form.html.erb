@@ -1,0 +1,9 @@
+<%= form_with model: ApiKey.new, id: "api_key_form", class: "d-flex align-items-end" do |f| %>
+  <div>
+    <%= f.label :name, "Nom de la clé", class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", placeholder: "Ex : Script d'invitations", required: true, autocomplete: "off" %>
+  </div>
+  <%= f.button type: "submit", class: "btn btn-primary mx-2" do %>
+    <i class="ri-add-line"></i> Créer une clé
+  <% end %>
+<% end %>

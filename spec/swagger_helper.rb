@@ -24,20 +24,10 @@ RSpec.configure do |config|
       },
       components: {
         securitySchemes: {
-          access_token: {
-            type: :apiKey,
-            name: "access-token",
-            in: :header
-          },
-          uid: {
-            type: :apiKey,
-            name: "uid",
-            in: :header
-          },
-          client: {
-            type: :apiKey,
-            name: "client",
-            in: :header
+          api_key: {
+            type: :http,
+            scheme: :bearer,
+            description: "Clé d'API de l'agent, voir la section Authentification"
           }
         },
         schemas: {

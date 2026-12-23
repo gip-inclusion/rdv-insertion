@@ -8,12 +8,8 @@ module ApiSpecSharedExamples
       run_test!
     end
 
-    response 401, "Renvoie 'unauthorized' quand l'authentification est impossible" do
-      before do
-        stub_request(:get, "#{ENV['RDV_SOLIDARITES_URL']}/api/v1/auth/validate_token")
-          .with(headers: auth_headers.merge({ "Content-Type" => "application/json" }))
-          .to_return(status: 401)
-      end
+    response 401, "Renvoie 'unauthorized' quand la clé d'API est invalide, révoquée ou expirée" do
+      let!(:Authorization) { "Bearer rdvi_invalide" }
 
       schema "$ref" => "#/components/schemas/error_authentication"
 

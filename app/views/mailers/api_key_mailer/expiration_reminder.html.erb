@@ -1,0 +1,11 @@
+<h1>Bonjour</h1>
+<p>
+  Votre clé d'API « <%= @api_key.name %> » expire le <%= @api_key.expires_at.strftime("%d/%m/%Y") %>.
+  Passé cette date, les appels à l'API de rdv-insertion qui l'utilisent seront refusés.
+</p>
+<p>
+  Pour éviter toute interruption, créez une nouvelle clé depuis
+  <%= link_to "la page de gestion de vos clés d'API", api_keys_url %> et remplacez l'ancienne dans vos outils
+  avant cette date.
+</p>
+<p>L'équipe rdv-insertion</p>

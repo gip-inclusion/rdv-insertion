@@ -1,0 +1,41 @@
+<% content_for :title, "Clés d'API - rdv-insertion" %>
+
+<div class="container text-dark-blue mt-5 mb-5">
+  <h1 class="h4 fw-bold">Clés d'API</h1>
+  <p class="text-muted small">
+    Une clé d'API authentifie les appels à <%= link_to "l'API de rdv-insertion", "/api-docs" %> avec les droits de votre compte.
+    Elle est valable un an.
+  </p>
+
+  <div class="card-white p-4 mb-4">
+    <h2 class="h5 mb-3 fw-bold">Créer une clé</h2>
+    <% if agent_impersonated? %>
+      <p class="mb-0">Une clé d'API ne peut pas être créée par un super admin connecté à la place d'un agent.</p>
+    <% elsif @admin %>
+      <%= render "api_keys/form" %>
+    <% else %>
+      <p class="mb-0">La création de clés d'API est réservée aux agents administrateurs d'une organisation.</p>
+    <% end %>
+    <div id="created_api_key"></div>
+  </div>
+
+  <div class="card-white p-4">
+    <h2 class="h5 mb-3 fw-bold">Vos clés actives</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Nom</th>
+          <th scope="col">Créée le</th>
+          <th scope="col">Expire le</th>
+          <th scope="col">Dernière utilisation</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody id="api_keys">
+        <% @api_keys.each do |api_key| %>
+          <%= render "api_keys/api_key", api_key: %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

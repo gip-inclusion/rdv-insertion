@@ -632,12 +632,26 @@ Jetons OAuth d'un agent, utilisés pour appeler l'API de RDV-Solidarités en son
 
 ---
 
+### **api_keys** - Clés d'API
+
+Clés créées par un agent pour s'authentifier sur l'API de rdv-insertion. Une clé donne les droits de son agent.
+
+**Champs clés** :
+- `agent_id` : Agent propriétaire
+- `name` : Nom donné par l'agent
+- `token_digest` : Empreinte SHA-256 de la clé (la clé elle-même n'est jamais stockée)
+- `expires_at` : Date d'expiration (1 an après la création)
+- `revoked_at` : Date de révocation (optionnel)
+
+---
+
 ### **api_calls** - Journal des appels API
 
 Trace les appels reçus sur l'API de rdv-insertion (audit / suivi d'usage).
 
 **Champs clés** :
 - `agent_id` : Agent à l'origine de l'appel (optionnel)
+- `api_key_id` : Clé d'API utilisée (vide pour l'authentification dépréciée par session RDV-Solidarités)
 - `controller_name`, `action_name` : Contrôleur et action appelés
 - `http_method`, `path`, `host` : Détails de la requête HTTP
 
